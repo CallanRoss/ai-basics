@@ -19,7 +19,7 @@ def multiply(a: float, b: float) -> str:
 
 def get_course_price(course: str) -> str:
     """Get the price of a course by name."""
-    prices = {"python": "R2500", "excel": "R1800"}
+    prices = {"python": "R1976.78", "excel": "R1809.10"}
     price = prices.get(course.lower())
     return f"Price of the {course} course: {price}" if price else "course not found"
 
@@ -30,12 +30,17 @@ def get_course_duration(course: str) -> str:
     duration = durations.get(course.lower())
     return f"Duration of the {course} course: {duration}" if duration else "course not found"
 
+def subtract(a: float, b: float) -> str:
+    """Subtract b from a."""
+    return f"{a} minus {b} equals {round(a - b, 2)}"
+
 
 TOOLS = {
     "get_order_status": get_order_status,
     "multiply": multiply,
     "get_course_price": get_course_price,
     "get_course_duration": get_course_duration,
+    "subtract": subtract,
 }
 
 
@@ -43,7 +48,11 @@ def run_agent(question):
     messages = [
         {
             "role": "system",
-            "content": "Use the tools to answer. Never guess values a tool can provide.",
+             "content":
+                "Use the tools to answer. Never guess values a tool can provide. "
+                "Never do arithmetic yourself: for any addition, subtraction or "
+                "multiplication, you must call the matching tool, even for "
+                "simple sums. Use the numbers from earlier tool results."
         },
         {"role": "user", "content": question},
     ]
@@ -79,7 +88,6 @@ def run_agent(question):
 
 
 question = (
-    "What's the status of order 1002, how much is the Python course, "
-    "how long is the Excel course, and what is 37 times 49?"
+    "Which costs more, the Python or the Excel course, and by how much?"
 )
 print("\nFinal answer:", run_agent(question))
