@@ -14,13 +14,31 @@ def multiply(a: float, b: float) -> float:
     """Multiply two numbers."""
     return a * b
 
+def get_course_price(course: str) -> str:
+    """Get the price of a course by name."""
+    prices = {"python": "R2500", "excel": "R1800"}
+    price = prices.get(course.lower())
+    return f"Price of the {course} course: {price}" if price else "course not found"
 
-TOOLS = {"get_order_status": get_order_status, "multiply": multiply}
+
+def get_course_duration(course: str) -> str:
+    """Get how long a course takes, by course name."""
+    durations = {"python": "8 weeks", "excel": "4 weeks"}
+    duration = durations.get(course.lower())
+    return f"Duration of the {course} course: {duration}" if duration else "course not found"
+
+
+TOOLS = {
+    "get_order_status": get_order_status,
+    "multiply": multiply,
+    "get_course_price": get_course_price,
+    "get_course_duration": get_course_duration,
+}
 
 messages = [
     {
         "role": "user",
-        "content": "What's the status of order 1002, and what is 37 times 49?",
+        "content": "How long is the Python course?"
     }
 ]
 
@@ -33,18 +51,24 @@ response = ollama.chat(
 )
 messages.append(response["message"])
 
-for call in response["message"].tool_calls or []:
-    name = call.function.name
-    args = call.function.arguments
-    print("Model wants to call:", name, args)
-    result = TOOLS[name](**args)
-    messages.append({"role": "tool", "tool_name": name, "content": str(result)})
+tool_calls = response["message"].tool_calls or []
 
-final = ollama.chat(
-    model=MODEL,
-    messages=messages,
-    tools=list(TOOLS.values()),
-    think=False,
-    options={"temperature": 0, "seed": 42},
-)
-print("\nAnswer:", final["message"]["content"])
+if not tool_calls:
+    # The model answered directly, no tool needed
+    print("Answer (no tool used):", response["message"]["content"])
+else:
+    for call in tool_calls:
+        name = call.function.name
+        args = call.function.arguments
+        print("Model wants to call:", name, args)
+        result = TOOLS[name](**args)
+        messages.append({"role": "tool", "tool_name": name, "content": str(result)})
+
+    final = ollama.chat(
+        model=MODEL,
+        messages=messages,
+        tools=list(TOOLS.values()),
+        think=False,
+        options={"temperature": 0, "seed": 42},
+    )
+    print("\nAnswer:", final["message"]["content"])

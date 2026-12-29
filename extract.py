@@ -33,6 +33,7 @@ response = ollama.chat(
         {"role": "user", "content": text},
     ],
     format=Enquiry.model_json_schema(),
+     think=False,
 )
 
 enquiry = Enquiry.model_validate_json(response["message"]["content"])
